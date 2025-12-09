@@ -1,0 +1,485 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Mahalle Atık Paylaşım & Geri Dönüşüm Takas</title>
+    <style>
+      :root {
+        font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+        color: #0f172a;
+        background: #f8fafc;
+      }
+      body {
+        margin: 0;
+        padding: 24px;
+      }
+      .container {
+        max-width: 1400px;
+        margin: 0 auto;
+      }
+      h1 {
+        margin-top: 0;
+      }
+      section {
+        background: #fff;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        padding: 16px;
+        margin-bottom: 18px;
+        box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+      }
+      th,
+      td {
+        border-bottom: 1px solid #e2e8f0;
+        padding: 8px 10px;
+        text-align: left;
+      }
+      th {
+        background: #f1f5f9;
+      }
+      .row {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+        gap: 12px;
+      }
+      .controls,
+      form {
+        display: flex;
+        gap: 8px;
+        margin-bottom: 12px;
+        flex-wrap: wrap;
+      }
+      button,
+      input,
+      select {
+        padding: 8px 10px;
+        border-radius: 8px;
+        border: 1px solid #cbd5e1;
+        background: #fff;
+      }
+      button {
+        background: #0ea5e9;
+        color: #fff;
+        border: none;
+        cursor: pointer;
+      }
+      button:hover {
+        background: #0284c7;
+      }
+      .error {
+        color: #b91c1c;
+        margin-top: 8px;
+      }
+      .small {
+        font-size: 12px;
+        color: #475569;
+      }
+      .flex-between {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      .pill {
+        padding: 6px 10px;
+        border-radius: 999px;
+        background: #e0f2fe;
+        color: #075985;
+        font-size: 12px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <div class="flex-between">
+        <div>
+          <h1>Mahalle Atık Paylaşım & Geri Dönüşüm Takas</h1>
+          <div class="small">
+            Kullanıcılar atık ekler, toplayıcılar rezervasyon yapar, aylık katkı
+            hesaplanır.
+          </div>
+        </div>
+        <div id="user-badge" class="pill"></div>
+      </div>
+
+      <section id="auth">
+        <div class="row">
+          <div>
+            <h3>Giriş yap</h3>
+            <form id="login-form">
+              <input
+                id="login-email"
+                type="email"
+                placeholder="E-posta (ör: admin1@mail.com)"
+                required
+              />
+              <input
+                id="login-pass"
+                type="password"
+                placeholder="Şifre (ör: 1234)"
+                required
+              />
+              <div class="small">Rolü otomatik getirir (admin/user/collector)</div>
+              <button type="submit">Giriş</button>
+            </form>
+            <div class="small">
+              Hazır kullanıcılar: admin1@mail.com, collector1@mail.com,
+              collector2@mail.com, user1@mail.com ... user7@mail.com (şifre: 1234).
+            </div>
+            <div id="login-error" class="error"></div>
+          </div>
+          <div>
+            <h3>Kayıt ol</h3>
+            <form id="register-form">
+              <input id="reg-name" type="text" placeholder="Ad" required />
+              <input id="reg-email" type="email" placeholder="E-posta" required />
+              <input
+                id="reg-pass"
+                type="password"
+                placeholder="Şifre"
+                required
+              />
+              <select id="reg-role" required>
+                <option value="user">User</option>
+                <option value="collector">Collector</option>
+                <option value="admin">Admin</option>
+              </select>
+              <button type="submit">Kayıt ol</button>
+            </form>
+            <div id="register-error" class="error"></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="profile" style="display: none">
+        <div class="flex-between">
+          <h3>Profil ve Hızlı İşlemler</h3>
+          <button id="logout">Çıkış</button>
+        </div>
+        <div class="row">
+          <div>
+            <h4>Yeni Atık Ekle</h4>
+            <form id="add-item-form">
+              <select id="item-type" required>
+                <option value="">Tür seçin</option>
+                <option value="paper">Karton/Kağıt</option>
+                <option value="glass">Cam</option>
+                <option value="electronics">Elektronik</option>
+                <option value="plastics">Plastik</option>
+              </select>
+              <input
+                id="item-desc"
+                type="text"
+                placeholder="Açıklama"
+                maxlength="200"
+              />
+              <input
+                id="item-weight"
+                type="number"
+                min="0.1"
+                step="0.1"
+                placeholder="Ağırlık (kg)"
+                required
+              />
+              <button type="submit">Ekle</button>
+            </form>
+            <div id="add-item-error" class="error"></div>
+          </div>
+          <div>
+            <h4>Rezervasyon Yap</h4>
+            <form id="reserve-form">
+              <input
+                id="reserve-item-id"
+                type="number"
+                min="1"
+                placeholder="Item ID"
+                required
+              />
+              <input
+                id="reserve-giver-id"
+                type="number"
+                min="1"
+                placeholder="Giver (owner) ID"
+                required
+              />
+              <button type="submit">Rezerve Et</button>
+            </form>
+            <div class="small">
+              Sadece "available" durumundaki ürünler rezerve edilebilir.
+            </div>
+            <div id="reserve-error" class="error"></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="data-section" style="display: none">
+        <div class="controls">
+          <button id="btn-users">Kullanıcıları Göster</button>
+          <button id="btn-items">Ürünleri Göster</button>
+          <button id="btn-res">Rezervasyonları Göster</button>
+          <button id="btn-unreserved">Rezerve Edilmemişler</button>
+          <label>
+            Toplayıcı min kg:
+            <input id="min-weight" type="number" value="20" min="0" step="1" />
+          </label>
+          <button id="btn-collectors">Toplayıcı > min kg</button>
+          <label>
+            Kullanıcı özet id:
+            <input id="user-id" type="number" value="4" min="1" step="1" />
+          </label>
+          <button id="btn-summary">Özet al</button>
+        </div>
+        <div id="error" class="error"></div>
+        <div id="tables"></div>
+        <pre id="output" aria-live="polite"></pre>
+      </section>
+    </div>
+
+    <script>
+      const $ = (id) => document.getElementById(id);
+      const tablesEl = $("tables");
+      const out = $("output");
+      const errorBox = $("error");
+      const userBadge = $("user-badge");
+      const profile = $("profile");
+      const dataSection = $("data-section");
+      const authSection = $("auth");
+
+      let currentUser = null;
+
+      const showUser = () => {
+        if (!currentUser) {
+          userBadge.textContent = "Giriş yapılmadı";
+          profile.style.display = "none";
+          dataSection.style.display = "none";
+          authSection.style.display = "block";
+          return;
+        }
+        userBadge.textContent = `${currentUser.name} (${currentUser.role})`;
+        profile.style.display = "block";
+        dataSection.style.display = "block";
+        authSection.style.display = "none";
+      };
+
+      const fail = (message, box = errorBox) => {
+        out.textContent = "";
+        tablesEl.innerHTML = "";
+        box.textContent = message || "Hata oluştu";
+      };
+
+      const showJson = (data) => {
+        errorBox.textContent = "";
+        out.textContent = JSON.stringify(data, null, 2);
+      };
+
+      const renderTable = (data) => {
+        if (!Array.isArray(data) || !data.length) {
+          tablesEl.innerHTML = "<div class='small'>Veri yok</div>";
+          out.textContent = "";
+          return;
+        }
+        const keys = Object.keys(data[0]);
+        const header = keys.map((k) => `<th>${k}</th>`).join("");
+        const rows = data
+          .map(
+            (row) =>
+              "<tr>" +
+              keys
+                .map(
+                  (k) =>
+                    `<td>${row[k] === null || row[k] === undefined ? "" : row[k]}</td>`,
+                )
+                .join("") +
+              "</tr>",
+          )
+          .join("");
+        tablesEl.innerHTML = `<table><thead><tr>${header}</tr></thead><tbody>${rows}</tbody></table>`;
+        out.textContent = "";
+      };
+
+      const get = async (path, opts) => {
+        try {
+          const res = await fetch(path, opts);
+          const data = await res.json();
+          if (!res.ok) throw new Error(data?.error || res.statusText);
+          return data;
+        } catch (err) {
+          throw err;
+        }
+      };
+
+      $("login-form").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        $("login-error").textContent = "";
+        try {
+          const email = $("login-email").value;
+          const password = $("login-pass").value;
+          const user = await get("/api/login", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ email, password }),
+          });
+          currentUser = user;
+          showUser();
+          $("login-pass").value = "";
+        } catch (err) {
+          $("login-error").textContent = err.message;
+        }
+      });
+
+      $("register-form").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        $("register-error").textContent = "";
+        try {
+          const body = {
+            name: $("reg-name").value,
+            email: $("reg-email").value,
+            password: $("reg-pass").value,
+            role: $("reg-role").value,
+          };
+          const user = await get("/api/register", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(body),
+          });
+          currentUser = user;
+          showUser();
+          $("reg-name").value = "";
+          $("reg-email").value = "";
+          $("reg-pass").value = "";
+        } catch (err) {
+          $("register-error").textContent = err.message;
+        }
+      });
+
+      $("logout").addEventListener("click", () => {
+        currentUser = null;
+        showUser();
+      });
+
+      $("add-item-form").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        $("add-item-error").textContent = "";
+        if (!currentUser) {
+          $("add-item-error").textContent = "Önce giriş yapın";
+          return;
+        }
+        try {
+          const body = {
+            owner_id: currentUser.user_id,
+            type: $("item-type").value,
+            description: $("item-desc").value,
+            weight_kg: Number($("item-weight").value),
+          };
+          const data = await get("/api/items", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(body),
+          });
+          showJson({ created: data });
+          $("item-type").value = "";
+          $("item-desc").value = "";
+          $("item-weight").value = "";
+        } catch (err) {
+          $("add-item-error").textContent = err.message;
+        }
+      });
+
+      $("reserve-form").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        $("reserve-error").textContent = "";
+        if (!currentUser) {
+          $("reserve-error").textContent = "Önce giriş yapın";
+          return;
+        }
+        try {
+          const body = {
+            item_id: Number($("reserve-item-id").value),
+            giver_id: Number($("reserve-giver-id").value),
+            collector_id: currentUser.user_id,
+          };
+          const data = await get("/api/reservations", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(body),
+          });
+          showJson({ reserved: data });
+          $("reserve-item-id").value = "";
+          $("reserve-giver-id").value = "";
+        } catch (err) {
+          $("reserve-error").textContent = err.message;
+        }
+      });
+
+      $("btn-users").addEventListener("click", async () => {
+        try {
+          const data = await get("/api/users");
+          renderTable(data);
+        } catch (err) {
+          fail(err.message);
+        }
+      });
+
+      $("btn-items").addEventListener("click", async () => {
+        try {
+          const data = await get("/api/items");
+          renderTable(data);
+        } catch (err) {
+          fail(err.message);
+        }
+      });
+
+      $("btn-res").addEventListener("click", async () => {
+        try {
+          const data = await get("/api/reservations");
+          renderTable(data);
+        } catch (err) {
+          fail(err.message);
+        }
+      });
+
+      $("btn-unreserved").addEventListener("click", async () => {
+        try {
+          const data = await get("/api/items/unreserved");
+          renderTable(data);
+        } catch (err) {
+          fail(err.message);
+        }
+      });
+
+      $("btn-collectors").addEventListener("click", async () => {
+        try {
+          const min = Number($("min-weight").value) || 0;
+          const data = await get(`/api/collectors/heavy?min=${min}`);
+          renderTable(data);
+        } catch (err) {
+          fail(err.message);
+        }
+      });
+
+      $("btn-summary").addEventListener("click", async () => {
+        try {
+          const uid = Number($("user-id").value);
+          if (!Number.isInteger(uid) || uid <= 0) {
+            fail("Geçerli bir kullanıcı id girin");
+            return;
+          }
+          const data = await get(`/api/user/${uid}/summary`);
+          showJson(data);
+        } catch (err) {
+          fail(err.message);
+        }
+      });
+
+      // initial state
+      showUser();
+    </script>
+  </body>
+</html>
+
